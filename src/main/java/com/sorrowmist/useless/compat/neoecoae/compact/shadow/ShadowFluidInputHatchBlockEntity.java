@@ -2,12 +2,12 @@ package com.sorrowmist.useless.compat.neoecoae.compact.shadow;
 
 import appeng.api.orientation.BlockOrientation;
 import cn.dancingsnow.neoecoae.blocks.entity.crafting.ECOFluidInputHatchBlockEntity;
-import cn.dancingsnow.neoecoae.util.LongFluidTank;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -23,11 +23,12 @@ public class ShadowFluidInputHatchBlockEntity extends ECOFluidInputHatchBlockEnt
     // Keep the native tank (including its long counter and original NBT codec).
     private Runnable contentsChanged;
 
-    public LongFluidTank sharedTank() {
-        return (LongFluidTank) tank;
+    public FluidTank sharedTank() {
+        return tank;
     }
 
-    public void initializeSharedTank(Runnable contentsChanged) {
+    public void initializeSharedTank(int capacity, Runnable contentsChanged) {
+        tank.setCapacity(capacity);
         this.contentsChanged = contentsChanged;
     }
 

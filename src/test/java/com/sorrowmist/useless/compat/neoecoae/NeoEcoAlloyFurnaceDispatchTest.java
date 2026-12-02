@@ -5,7 +5,6 @@ import appeng.api.networking.IManagedGridNode;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
-import cn.dancingsnow.neoecoae.api.me.ECOFastPathFacade;
 import cn.dancingsnow.neoecoae.api.me.provider.ECOBatchDispatchContext;
 import cn.dancingsnow.neoecoae.api.me.provider.ECOIndeterminateBatchException;
 import com.sorrowmist.useless.InventoryTestBootstrap;
@@ -55,8 +54,7 @@ class NeoEcoAlloyFurnaceDispatchTest {
         var key = AEItemKey.of(Items.IRON_INGOT);
         var context = new ECOBatchDispatchContext(pattern, List.of(List.of(new GenericStack(key, 7))),
                 List.of(), List.of(), level, jobId);
-        var provider = ECOFastPathFacade.resolveProvider(assembly);
-        assertNotNull(provider);
+        var provider = NeoEcoCompat.fastPathProvider(assembly);
         var count = BigInteger.ONE.shiftLeft(90);
         assertNull(provider.eco$prepareExactFastPath(context, count));
         verifyNoInteractions(target);

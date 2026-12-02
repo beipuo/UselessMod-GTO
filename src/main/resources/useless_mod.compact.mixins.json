@@ -1,8 +1,10 @@
 {
   "required": false,
   "package": "com.sorrowmist.useless.mixin.compact",
+  "plugin": "com.sorrowmist.useless.compat.neoecoae.NeoEcoCompactMixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "NeoEcoFastPathProviderMixin",
     "GridMachineClassMixin",
     "CompactF9CoolantNoticeMixin"
   ],

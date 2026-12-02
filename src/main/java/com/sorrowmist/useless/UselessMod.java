@@ -2,6 +2,7 @@ package com.sorrowmist.useless;
 
 import com.mojang.logging.LogUtils;
 import com.sorrowmist.useless.command.UselessCommands;
+import com.sorrowmist.useless.compat.neoecoae.NeoEcoCompactMixinPlugin;
 import com.sorrowmist.useless.content.blocks.GlowPlasticBlock;
 import com.sorrowmist.useless.content.items.BeefCropHarvest;
 import com.sorrowmist.useless.content.items.EndlessBeafItem;
@@ -88,10 +89,10 @@ public class UselessMod {
         GlowPlasticBlock.BLOCKS.register(modEventBus);
         GlowPlasticBlock.ITEMS.register(modEventBus);
 
-        // 无用型紧凑 C9/F9/L9：只在 ECO 存在时注册。
-        // 这里的类加载是条件性的——ECO 缺席时 NeoEcoCompactRegistry 永远不会被初始化。
+        // 无用型紧凑 C9/F9/L9 需要 ECO 的无限存储域 API。
         String compactEcoRegistry = "com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry";
-        if (ModList.get().isLoaded("neoecoae") && OptionalIntegration.hasClass(compactEcoRegistry)) {
+        if (ModList.get().isLoaded("neoecoae") && NeoEcoCompactMixinPlugin.hasRequiredApi()
+                && OptionalIntegration.hasClass(compactEcoRegistry)) {
             OptionalIntegration.call("neoecoae", compactEcoRegistry,
                     "init", Void.class, null, new Class<?>[]{IEventBus.class}, modEventBus);
         }

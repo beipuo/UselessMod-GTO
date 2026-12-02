@@ -94,10 +94,10 @@ class DependencyMetadataTest {
 
     @Test void neoEcoRequiresTheNativeDispatchApiOnForge() throws Exception {
         var range = VersionRange.createFromVersionSpec(requirements().get("neoecoae").get("versionRange"));
-        for (String version : List.of("20.5.10", "20.5.11", "20.6.0")) {
+        for (String version : List.of("20.5.8", "20.5.8-GTO", "20.5.10", "20.5.11", "20.6.0")) {
             assertTrue(range.containsVersion(new DefaultArtifactVersion(version)), version);
         }
-        for (String version : List.of("20.4.99", "20.5.0", "20.5.9", "21.0.0")) {
+        for (String version : List.of("20.4.99", "20.5.0", "20.5.7", "21.0.0")) {
             assertFalse(range.containsVersion(new DefaultArtifactVersion(version)), version);
         }
     }

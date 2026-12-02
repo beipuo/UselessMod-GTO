@@ -2,8 +2,8 @@
   "type": "useless_mod:advanced_alloy_furnace",
   "conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "neoecoae"
+      "type": "forge:item_exists",
+      "item": "useless_mod:useless_compact_l9"
     }
   ],
   "energy": 4000000,

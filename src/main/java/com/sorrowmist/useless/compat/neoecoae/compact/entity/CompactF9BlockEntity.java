@@ -164,8 +164,8 @@ public class CompactF9BlockEntity extends ECOCraftingSystemBlockEntity
                 NeoEcoCompactRegistry.SHADOW_FLUID_INPUT_HATCH.get(), pos, blockState);
         fluidOutputHatch = new ShadowFluidOutputHatchBlockEntity(
                 NeoEcoCompactRegistry.SHADOW_FLUID_OUTPUT_HATCH.get(), pos, blockState);
-        fluidInputHatch.initializeSharedTank(this::setChanged);
         fluidOutputHatch.tank = CompactF9FluidHandler.createFleetTank(HOSTS, this::setChanged);
+        fluidInputHatch.initializeSharedTank(fluidOutputHatch.tank.getCapacity(), this::setChanged);
         fluidHandler = new CompactF9FluidHandler(fluidInputHatch.sharedTank(), fluidOutputHatch.tank);
         getMainNode().setFlags(GridFlags.REQUIRE_CHANNEL);
         // 关键：网格服务必须挂在「本机自己」身上，而不是一个独立对象。

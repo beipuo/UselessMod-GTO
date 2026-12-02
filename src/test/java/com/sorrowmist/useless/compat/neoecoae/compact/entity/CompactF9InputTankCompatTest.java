@@ -3,6 +3,7 @@ package com.sorrowmist.useless.compat.neoecoae.compact.entity;
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.IManagedGridNode;
 import appeng.api.upgrades.UpgradeInventories;
+import cn.dancingsnow.neoecoae.util.LongFluidTank;
 import com.sorrowmist.useless.InventoryTestBootstrap;
 import com.sorrowmist.useless.compat.neoecoae.compact.shadow.ShadowFluidInputHatchBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -30,9 +31,9 @@ class CompactF9InputTankCompatTest {
     @Test
     void nativeTankIsSharedAndCoolingMutationsDirtyTheRealHost() {
         var source = createHatch();
-        var nativeTank = source.sharedTank();
+        var nativeTank = (LongFluidTank) source.sharedTank();
         var changes = new AtomicInteger();
-        source.initializeSharedTank(changes::incrementAndGet);
+        source.initializeSharedTank(128_000, changes::incrementAndGet);
         var otherHost = createHatch();
         otherHost.shareTankWith(source);
         var handler = new CompactF9FluidHandler(nativeTank,
@@ -59,13 +60,13 @@ class CompactF9InputTankCompatTest {
     @Test
     void nativeTankRoundTripsAndAcceptsLegacyFluidNbt() {
         var source = createHatch();
-        source.initializeSharedTank(() -> {});
+        source.initializeSharedTank(128_000, () -> {});
         var handler = new CompactF9FluidHandler(source.sharedTank(),
                 CompactF9FluidHandler.createFleetTank(8, () -> {}));
         handler.fill(new FluidStack(Fluids.WATER, 42_000), FluidAction.EXECUTE);
         var saved = source.sharedTank().writeToNBT(new CompoundTag());
         var restored = createHatch();
-        restored.initializeSharedTank(() -> {});
+        restored.initializeSharedTank(128_000, () -> {});
         restored.sharedTank().readFromNBT(saved);
         assertEquals(42_000, restored.sharedTank().getFluidAmount());
         assertEquals(42_000, restored.sharedTank().drain(50_000, FluidAction.SIMULATE).getAmount());
@@ -81,15 +82,16 @@ class CompactF9InputTankCompatTest {
     void reducingTheExternalCapacityDoesNotDiscardSavedNativeFluid() {
         var source = createHatch();
         long amount = (long) Integer.MAX_VALUE + 120_000;
-        source.sharedTank().add(new FluidStack(Fluids.WATER, 1), amount);
+        ((LongFluidTank) source.sharedTank()).add(new FluidStack(Fluids.WATER, 1), amount);
         var restored = createHatch();
         restored.sharedTank().readFromNBT(source.sharedTank().writeToNBT(new CompoundTag()));
         var handler = new CompactF9FluidHandler(restored.sharedTank(),
                 CompactF9FluidHandler.createFleetTank(8, () -> {}));
-        assertEquals(amount, restored.sharedTank().getStoredAmount());
+        var restoredTank = (LongFluidTank) restored.sharedTank();
+        assertEquals(amount, restoredTank.getStoredAmount());
         assertEquals(0, handler.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE));
         assertEquals(Integer.MAX_VALUE, handler.inputRecoveryHandler().drain(Integer.MAX_VALUE, FluidAction.EXECUTE).getAmount());
-        assertEquals(120_000, restored.sharedTank().getStoredAmount());
+        assertEquals(120_000, restoredTank.getStoredAmount());
         assertEquals(1000, handler.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE));
     }
 

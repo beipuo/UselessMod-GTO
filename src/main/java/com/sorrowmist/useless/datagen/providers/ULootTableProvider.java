@@ -1,5 +1,6 @@
 package com.sorrowmist.useless.datagen.providers;
 
+import com.sorrowmist.useless.compat.neoecoae.NeoEcoCompactMixinPlugin;
 import com.sorrowmist.useless.content.blocks.GlowPlasticBlock;
 import com.sorrowmist.useless.init.ModBlocks;
 import net.minecraft.data.PackOutput;
@@ -67,7 +68,7 @@ public class ULootTableProvider extends LootTableProvider {
             }
 
             // ECO 已安装时才有「无用型紧凑 C9/F9/L9」
-            if (net.minecraftforge.fml.ModList.get().isLoaded("neoecoae")) {
+            if (NeoEcoCompactMixinPlugin.hasRequiredApi()) {
                 this.dropOptionalSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
                                       .COMPACT_C9.get());
                 this.dropOptionalSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
@@ -105,7 +106,7 @@ public class ULootTableProvider extends LootTableProvider {
             blocks.add(ModBlocks.PASSIVE_CRAFTING_HATCH.get());
             blocks.add(ModBlocks.OMNIVERSAL_FURNACE_CASING.get());
             blocks.add(ModBlocks.TEMPERATURE_REGULATOR.get());
-            if (net.minecraftforge.fml.ModList.get().isLoaded("neoecoae")) {
+            if (NeoEcoCompactMixinPlugin.hasRequiredApi()) {
                 blocks.add(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
                                    .COMPACT_C9.get());
                 blocks.add(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry

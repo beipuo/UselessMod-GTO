@@ -29,12 +29,12 @@ public final class CompactInterfaceAccessMenu {
 
         @Override
         protected BlockUIHolder readHolderFromSyncData(FriendlyByteBuf buffer) {
-            return BlockUIHolder.readFromSyncData(net.minecraft.client.Minecraft.getInstance().player, buffer);
+            return new BlockUIHolder(net.minecraft.client.Minecraft.getInstance().player, buffer.readBlockPos());
         }
 
         @Override
         protected void writeHolderToSyncData(FriendlyByteBuf buffer, BlockUIHolder holder) {
-            holder.writeToSyncData(buffer);
+            buffer.writeBlockPos(holder.pos);
         }
     };
 

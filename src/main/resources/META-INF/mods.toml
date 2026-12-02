@@ -17,7 +17,7 @@ side="BOTH"
 [[dependencies.useless_mod]]
 modId="neoecoae"
 mandatory=false
-versionRange="[20.5.10,21)"
+versionRange="[20.5.8,21)"
 ordering="AFTER"
 side="BOTH"
 
@@ -145,7 +145,7 @@ side="BOTH"
 [[dependencies.useless_mod]]
 modId="expatternprovider"
 mandatory=false
-versionRange="[0,)"
+versionRange="[1.20-1.4.6-forge,1.21),[1.26,1.27)"
 ordering="AFTER"
 side="BOTH"
 

@@ -14,12 +14,14 @@ import cn.dancingsnow.neoecoae.api.me.lifecycle.ECOCraftingJobContext;
 import cn.dancingsnow.neoecoae.api.me.lifecycle.ECOCraftingJobResult;
 import cn.dancingsnow.neoecoae.api.me.lifecycle.ECOCraftingLifecycle;
 import cn.dancingsnow.neoecoae.api.me.lifecycle.ECOCraftingLifecycleListener;
+import cn.dancingsnow.neoecoae.api.me.provider.ECOFastPathDispatchProvider;
 import com.sorrowmist.useless.content.blockentities.AdvancedAlloyFurnaceBlockEntity;
 import com.sorrowmist.useless.content.blockentities.multiblock.MePatternAssemblyBlockEntity;
 import com.sorrowmist.useless.content.machines.advanced_alloy_furnace.ae.DynamicPatternCpuStateManager;
 import com.sorrowmist.useless.content.machines.advanced_alloy_furnace.ae.DynamicPatternExecution;
 import net.minecraft.resources.ResourceLocation;
 
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /** Forge ECO public job/dispatch integration for the alloy furnace. */
@@ -42,11 +44,28 @@ public final class NeoEcoCompat {
                 DYNAMIC_OUTPUT_ATTACHMENT, NeoEcoDynamicJobAttachment::new);
         ECOCraftingLifecycle.register(LIFECYCLE);
         ECOCraftingDispatchPolicyRegistry.register(POLICY);
-        ECOFastPathFacade.registerProvider(AdvancedAlloyFurnaceBlockEntity.class, NeoEcoAlloyFurnaceDispatch::new, true);
-        ECOFastPathFacade.registerProvider(MePatternAssemblyBlockEntity.class, NeoEcoAlloyFurnaceDispatch::new, true);
+        registerFastPathProviders();
         ECOPatternSemanticsRegistry.register(new ResourceLocation("useless_mod", "dynamic_pattern"),
                 100, new NeoEcoPatternSemantics());
         initialized = true;
+    }
+
+    private static void registerFastPathProviders() {
+        try {
+            var register = ECOFastPathFacade.class.getMethod("registerProvider", Class.class, Function.class,
+                    boolean.class);
+            Function<ICraftingProvider, ECOFastPathDispatchProvider> factory = NeoEcoAlloyFurnaceDispatch::new;
+            register.invoke(null, AdvancedAlloyFurnaceBlockEntity.class, factory, true);
+            register.invoke(null, MePatternAssemblyBlockEntity.class, factory, true);
+        } catch (NoSuchMethodException unavailable) {
+            // Older ECO releases discover the interface added by NeoEcoFastPathProviderMixin.
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not register NeoECOAE furnace fast paths", exception);
+        }
+    }
+
+    public static ECOFastPathDispatchProvider fastPathProvider(ICraftingProvider provider) {
+        return new NeoEcoAlloyFurnaceDispatch(provider);
     }
 
     static Supplier<IGrid> grid(ECOCraftingJobContext context) {

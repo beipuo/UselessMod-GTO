@@ -1,6 +1,7 @@
 package com.sorrowmist.useless.compat.neoecoae.compact.entity;
 
 import cn.dancingsnow.neoecoae.util.LongFluidTank;
+import com.sorrowmist.useless.compat.forge1201.OptionalIntegration;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -18,10 +19,12 @@ public final class CompactF9FluidHandler implements IFluidHandler {
         };
     }
 
-    private final LongFluidTank input;
+    private static final boolean HAS_LONG_TANK =
+            OptionalIntegration.hasClass("cn.dancingsnow.neoecoae.util.LongFluidTank");
+    private final FluidTank input;
     private final FluidTank output;
 
-    public CompactF9FluidHandler(LongFluidTank input, FluidTank output) {
+    public CompactF9FluidHandler(FluidTank input, FluidTank output) {
         this.input = input;
         this.output = output;
     }
@@ -59,13 +62,24 @@ public final class CompactF9FluidHandler implements IFluidHandler {
 
     @Override
     public int fill(@NotNull FluidStack resource, @NotNull FluidAction action) {
-        // ECO's native hatch derives capacity from its cluster tier. The compact item keeps
-        // its original aggregate 128,000 mB external pool and the native long-backed contents.
-        if (resource.isEmpty() || !input.isFluidValid(resource)
-                || (!input.isEmpty() && !input.getFluid().isFluidEqual(resource))) return 0;
-        int accepted = (int) Math.min(resource.getAmount(), Math.max(0, output.getCapacity() - input.getStoredAmount()));
-        if (accepted > 0 && action.execute()) input.add(resource, accepted);
-        return accepted;
+        if (!HAS_LONG_TANK || !LongTank.isNative(input)) return input.fill(resource, action);
+        return LongTank.fill(input, output.getCapacity(), resource, action);
+    }
+
+    private static final class LongTank {
+        static boolean isNative(FluidTank tank) {
+            return tank instanceof LongFluidTank;
+        }
+
+        static int fill(FluidTank tank, int capacity, FluidStack resource, FluidAction action) {
+            var input = (LongFluidTank) tank;
+            // The native hatch derives capacity from its cluster tier. Keep the compact pool's own limit.
+            if (resource.isEmpty() || !input.isFluidValid(resource)
+                    || (!input.isEmpty() && !input.getFluid().isFluidEqual(resource))) return 0;
+            int accepted = (int) Math.min(resource.getAmount(), Math.max(0, capacity - input.getStoredAmount()));
+            if (accepted > 0 && action.execute()) input.add(resource, accepted);
+            return accepted;
+        }
     }
 
     @Override
