@@ -2,18 +2,22 @@ package com.sorrowmist.useless.datagen.providers;
 
 import com.sorrowmist.useless.content.blocks.GlowPlasticBlock;
 import com.sorrowmist.useless.init.ModBlocks;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.TagEntry;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 public class ULootTableProvider extends LootTableProvider {
@@ -40,6 +44,7 @@ public class ULootTableProvider extends LootTableProvider {
             this.dropSelf(ModBlocks.TELEPORT_BLOCK_3.get());
             this.dropSelf(ModBlocks.ADVANCED_ALLOY_FURNACE_BLOCK.get());
             this.dropSelf(ModBlocks.SUPERVISOR.get());
+            this.dropSelf(ModBlocks.CREATOR_DOLL_BLOCK.get());
             this.dropSelf(ModBlocks.MULTIBLOCK_ALLOY_FURNACE_CORE.get());
             this.dropSelf(ModBlocks.ME_PATTERN_ASSEMBLY.get());
             this.dropSelf(ModBlocks.OMNIVERSAL_MOLD_HUB.get());
@@ -63,13 +68,20 @@ public class ULootTableProvider extends LootTableProvider {
 
             // ECO 已安装时才有「无用型紧凑 C9/F9/L9」
             if (net.minecraftforge.fml.ModList.get().isLoaded("neoecoae")) {
-                this.dropSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
+                this.dropOptionalSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
                                       .COMPACT_C9.get());
-                this.dropSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
+                this.dropOptionalSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
                                       .COMPACT_F9.get());
-                this.dropSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
+                this.dropOptionalSelf(com.sorrowmist.useless.compat.neoecoae.compact.NeoEcoCompactRegistry
                                       .COMPACT_L9.get());
             }
+        }
+
+        private void dropOptionalSelf(Block block) {
+            // A tag with an optional item entry can load even without NeoECOAE.
+            var drop = ItemTags.create(ForgeRegistries.ITEMS.getKey(block.asItem()));
+            this.add(block, LootTable.lootTable().withPool(this.applyExplosionCondition(block,
+                    LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(TagEntry.tagContents(drop)))));
         }
 
         @Override
@@ -86,6 +98,7 @@ public class ULootTableProvider extends LootTableProvider {
             blocks.add(ModBlocks.TELEPORT_BLOCK_3.get());
             blocks.add(ModBlocks.ADVANCED_ALLOY_FURNACE_BLOCK.get());
             blocks.add(ModBlocks.SUPERVISOR.get());
+            blocks.add(ModBlocks.CREATOR_DOLL_BLOCK.get());
             blocks.add(ModBlocks.MULTIBLOCK_ALLOY_FURNACE_CORE.get());
             blocks.add(ModBlocks.ME_PATTERN_ASSEMBLY.get());
             blocks.add(ModBlocks.OMNIVERSAL_MOLD_HUB.get());

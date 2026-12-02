@@ -5,6 +5,7 @@ import com.sorrowmist.useless.api.enums.tool.ToolTypeMode;
 import com.sorrowmist.useless.client.BeefAutoClicker;
 import com.sorrowmist.useless.client.BeefTooltipPager;
 import com.sorrowmist.useless.client.TooltipPageState;
+import com.sorrowmist.useless.compat.ars.ArsCreatureTimeCompatLoader;
 import com.sorrowmist.useless.content.blocks.GlowPlasticBlock;
 import com.sorrowmist.useless.content.blocks.UselessGlassBlock;
 import com.sorrowmist.useless.compat.enderio.EnderIOTravelCompat;
@@ -832,6 +833,7 @@ public class EndlessBeafItem extends TieredItem implements ComponentDefaults {
         }
 
         try {
+            ArsCreatureTimeCompatLoader.prepareForForceKill(target);
             executeForceKill(context);
 
             if (!isDeathCommitted(target) && !context.deathEventAttempted) {
