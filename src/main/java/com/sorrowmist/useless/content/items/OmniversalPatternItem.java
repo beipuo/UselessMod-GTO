@@ -12,5 +12,12 @@ public final class OmniversalPatternItem extends EncodedPatternItem {
     @Override public IPatternDetails decode(ItemStack stack,Level level,boolean tryRecovery){
         return decode(AEItemKey.of(stack),level);
     }
-    @Override public IPatternDetails decode(AEItemKey key,Level level){return OmniversalPatternDetails.decode(key,level);}
+    @Override public IPatternDetails decode(AEItemKey key,Level level){
+        if (key == null || key.getTag() == null) return null;
+        try {
+            return OmniversalPatternDetails.decode(key,level);
+        } catch (IllegalArgumentException invalidPattern) {
+            return null;
+        }
+    }
 }

@@ -2,26 +2,37 @@ package com.sorrowmist.useless.compat.jei;
 
 import com.sorrowmist.useless.utils.RateLimitedLogger;
 
-import appeng.api.integrations.jei.IngredientConverter;
-import appeng.api.integrations.jei.IngredientConverters;
 import appeng.api.stacks.GenericStack;
-import appeng.integration.modules.jei.ItemIngredientConverter;
-import appeng.integration.modules.jei.FluidIngredientConverter;
 import com.mojang.logging.LogUtils;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.ingredients.IIngredientType;
-import net.minecraft.world.item.ItemStack;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEFluidKey;
+import mezz.jei.api.forge.ForgeTypes;
 import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
-/** Use AE2 15's live converter registry, never a wrapped ItemStack as a JEI ingredient. */
+
 public final class GenericStackJeiIngredientProviders {
     private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
-    private static final ItemIngredientConverter ITEMS = new ItemIngredientConverter();
-    private static final FluidIngredientConverter FLUIDS = new FluidIngredientConverter();
     private static volatile GenericStackJeiIngredientProvider optionalProvider = GenericStackJeiIngredientProvider.NONE;
     private static volatile boolean initialized;
     private GenericStackJeiIngredientProviders() {}
+
+    private static final boolean UPSTREAM = hasConverterRegistry();
+
+    private static boolean hasConverterRegistry() {
+        try {
+            Class.forName("appeng.api.integrations.jei.IngredientConverters", false, GenericStackJeiIngredientProviders.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError absent) {
+            return false;
+        }
+    }
+
+    static void registerConverter() {
+        if (UPSTREAM) UpstreamJeiConverters.register();
+    }
 
     public static synchronized void initialize() {
         if (initialized) return;
@@ -50,58 +61,25 @@ public final class GenericStackJeiIngredientProviders {
     /** Also used by the fallback converter; exclude itself to avoid recursive resolution. */
     public static @Nullable GenericStackJeiIngredientProvider.Ingredient resolveNative(GenericStack stack) {
         if (!valid(stack)) return null;
-        var item = convert(stack, ITEMS);
-        if (item != null) return item;
-        var fluid = convert(stack, FLUIDS);
-        if (fluid != null) return fluid;
+        int amount = (int) Math.min(Integer.MAX_VALUE, stack.amount());
+        if (stack.what() instanceof AEItemKey item) {
+            var value = item.toStack(amount);
+            if (!value.isEmpty() && !GenericStack.isWrapped(value))
+                return new GenericStackJeiIngredientProvider.Ingredient(VanillaTypes.ITEM_STACK, value);
+        }
+        if (stack.what() instanceof AEFluidKey fluid)
+            return new GenericStackJeiIngredientProvider.Ingredient(ForgeTypes.FLUID_STACK, fluid.toStack(amount));
         var chemical = optionalProvider.resolve(stack);
         if (chemical != null) return chemical;
-        // Fetch on every call: Applied Mekanistics registers its four converters at runtime,
-        // after JEI's category registration, and other addons may do the same.
-        for (var converter : IngredientConverters.getConverters()) {
-            if (converter == AEKeyJeiIngredients.CONVERTER) continue;
-            var converted = convert(stack, converter);
-            if (converted != null) return converted;
-        }
-        return null;
+        return UPSTREAM ? UpstreamJeiConverters.resolve(stack) : null;
     }
 
-    /** Read the live addon converters: AppMek installs its four types at JEI runtime creation. */
     public static @Nullable GenericStack fromJei(IIngredientType<?> type, Object ingredient) {
-        if (type == null || ingredient == null || !type.getIngredientClass().isInstance(ingredient)) return null;
-        for (var converter : IngredientConverters.getConverters()) {
-            var stack = fromJei(type, ingredient, converter);
-            if (valid(stack)) return stack;
-        }
-        return null;
-    }
-
-    private static <T> @Nullable GenericStack fromJei(
-            IIngredientType<?> type, Object ingredient, IngredientConverter<T> converter) {
-        try {
-            if (converter.getIngredientType() != type) return null;
-            return converter.getStackFromIngredient(converter.getIngredientType().getIngredientClass().cast(ingredient));
-        } catch (RuntimeException | LinkageError exception) {
-            return null;
-        }
+        if (type == AEKeyJeiIngredients.TYPE && ingredient instanceof AEKeyJeiIngredients.KeyIngredient key) return key.stack();
+        return UPSTREAM ? UpstreamJeiConverters.fromJei(type, ingredient) : null;
     }
 
     private static boolean valid(GenericStack stack) {
         return stack != null && stack.what() != null && stack.amount() > 0;
-    }
-
-    private static <T> @Nullable GenericStackJeiIngredientProvider.Ingredient convert(
-            GenericStack stack, IngredientConverter<T> converter) {
-        try {
-            var type = converter.getIngredientType();
-            T ingredient = converter.getIngredientFromStack(stack);
-            if (type == null || ingredient == null || !type.getIngredientClass().isInstance(ingredient)) return null;
-            // A custom slot renderer cannot fix bookmark identity, so reject wrapped fallback items.
-            if (type == VanillaTypes.ITEM_STACK && ingredient instanceof ItemStack item
-                    && (item.isEmpty() || GenericStack.isWrapped(item))) return null;
-            return new GenericStackJeiIngredientProvider.Ingredient(type, ingredient);
-        } catch (RuntimeException | LinkageError exception) {
-            return null;
-        }
     }
 }

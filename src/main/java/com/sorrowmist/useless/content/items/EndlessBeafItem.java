@@ -488,6 +488,12 @@ public class EndlessBeafItem extends TieredItem implements ComponentDefaults {
         if (block instanceof GlowPlasticBlock || block instanceof UselessGlassBlock) {
             return true;
         }
+        if (wrenchTagEnabled) {
+            var id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block);
+            if (id != null && (id.getNamespace().equals("gtceu") || id.getNamespace().equals("gtocore"))) {
+                return true;
+            }
+        }
         return super.doesSneakBypassUse(stack, level, pos, player);
     }
 

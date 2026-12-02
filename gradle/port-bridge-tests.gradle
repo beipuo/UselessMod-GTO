@@ -14,6 +14,7 @@ sourceSets {
         java.include 'com/sorrowmist/useless/content/recipe/adapters/botanypots/**'
         java.include 'com/sorrowmist/useless/compat/jei/GenericStackJeiIngredientProvider*.java'
         java.include 'com/sorrowmist/useless/compat/jei/AEKeyJeiIngredients.java'
+        java.include 'com/sorrowmist/useless/compat/jei/UpstreamJeiConverters.java'
         java.include 'com/sorrowmist/useless/compat/jei/WrappedKeyGuiHandler.java'
         java.include 'com/sorrowmist/useless/compat/appmek/AppMekJeiChemicalCompat.java'
         // GUI renderers depend on the Apple toolkit and are compiled/tested with main.

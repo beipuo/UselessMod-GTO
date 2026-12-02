@@ -3,8 +3,6 @@ package com.sorrowmist.useless.compat.jei;
 import com.sorrowmist.useless.utils.RateLimitedLogger;
 
 import appeng.api.client.AEKeyRendering;
-import appeng.api.integrations.jei.IngredientConverter;
-import appeng.api.integrations.jei.IngredientConverters;
 import appeng.api.stacks.*;
 import com.mojang.logging.LogUtils;
 import com.sorrowmist.useless.compat.forge1201.jei.AEKeyBookmarkCatalog;
@@ -35,15 +33,6 @@ public final class AEKeyJeiIngredients {
     };
     public static final Helper HELPER = new Helper();
     public static final Renderer RENDERER = new Renderer();
-    public static final IngredientConverter<KeyIngredient> CONVERTER = new IngredientConverter<>() {
-        @Override public IIngredientType<KeyIngredient> getIngredientType() { return TYPE; }
-        @Override public KeyIngredient getIngredientFromStack(GenericStack stack) {
-            if (stack == null || stack.amount() <= 0 || GenericStackJeiIngredientProviders.resolveNative(stack) != null)
-                return null;
-            return remember(stack);
-        }
-        @Override public GenericStack getStackFromIngredient(KeyIngredient value) { return value.stack(); }
-    };
     private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
     private static final AEKeyBookmarkCatalog CATALOG = new AEKeyBookmarkCatalog();
     private static @Nullable Path catalogFile;
@@ -63,7 +52,7 @@ public final class AEKeyJeiIngredients {
         var values = CATALOG.decoded().stream().map(s -> new KeyIngredient(s.what(), 1)).toList();
         registered.clear(); values.forEach(value -> registered.add(HELPER.getUniqueId(value, UidContext.Ingredient)));
         registration.register(TYPE, values, HELPER, RENDERER);
-        IngredientConverters.register(CONVERTER);
+        GenericStackJeiIngredientProviders.registerConverter();
     }
     public static void setRuntime(@Nullable IIngredientManager value) {
         manager = value;
@@ -78,7 +67,7 @@ public final class AEKeyJeiIngredients {
     public static GenericStackJeiIngredientProvider.Ingredient resolve(GenericStack stack) {
         return new GenericStackJeiIngredientProvider.Ingredient(TYPE, remember(stack));
     }
-    private static KeyIngredient remember(GenericStack stack) {
+    static KeyIngredient remember(GenericStack stack) {
         var value = new KeyIngredient(stack.what(), stack.amount());
         if (CATALOG.remember(value.key()) && catalogFile != null) {
             try { CATALOG.save(catalogFile); }
