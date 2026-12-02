@@ -1,5 +1,7 @@
 # Useless Mod
 
+本项目是 [UselessMod](https://github.com/SorrowMist/UselessMod) 面向 [GregTech Odyssey](https://github.com/GregTech-Odyssey/GregTech-Odyssey) 整合包的适配版本，同时兼容 [Neo ECO AE Extension - GTO](https://github.com/Yang120231/NeoECOAEExtension)。
+
 Tools, wireless logistics, and omniversal alloy furnaces for Minecraft.
 
 ## Forge 1.20.1
@@ -19,7 +21,7 @@ Optional dependency ranges are listed in [mods.toml](src/main/resources/META-INF
 The [Forge profile](gradle/forge1201-pack-profile.json) lists integrations not
 available on this branch.
 
-- Compact C9/F9/L9: NeoECOAE 20.5.10+, Forge 47.4.10+, and AE2 15.4.10+.
+- Compact C9/F9/L9: NeoECOAE 20.5.8+ (including 20.5.8-GTO), Forge 47.4.10+, and AE2 15.4.10+.
   Use EMI 1.1.24+ if it's installed. Sneak-right-click to open the native panel.
 - Tianshu encoding: AE2 Lightning Tech 2.1.3+. The common config option
   `advanced_alloy_furnace.recipe_conversion.ae.enable_ae2lt_recipe_conversion`
