@@ -3,9 +3,10 @@ package com.sorrowmist.useless.mixin.emi;
 import appeng.api.stacks.GenericStack;
 import appeng.integration.modules.jeirei.EncodingHelper;
 import appeng.menu.me.items.PatternEncodingTermMenu;
+import com.sorrowmist.useless.compat.ae.OmniversalPatternViewerTransfer;
 import com.sorrowmist.useless.compat.ae.TianshuPatternEmiCompat;
+import com.sorrowmist.useless.compat.emi.UselessEmiRecipe;
 import com.sorrowmist.useless.compat.jei.OmniversalEmiSelection;
-import com.sorrowmist.useless.compat.jei.OmniversalPatternJeiTransferHandler;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.handler.EmiCraftContext;
 import net.minecraft.client.Minecraft;
@@ -24,10 +25,11 @@ import java.util.List;
 @Mixin(targets = "appeng.integration.modules.emi.EmiEncodePatternHandler", remap = false)
 public abstract class EmiEncodePatternHandlerMixin {
     @Inject(method = "craft(Ldev/emi/emi/api/recipe/EmiRecipe;Ldev/emi/emi/api/recipe/handler/EmiCraftContext;)Z",
-            at = @At("HEAD"), cancellable = true)
+            at = @At("HEAD"), cancellable = true, require = 0)
     private void useless$transferTianshuOmniversalRecipe(
             EmiRecipe recipe, EmiCraftContext<PatternEncodingTermMenu> context,
             CallbackInfoReturnable<Boolean> cir) {
+        if (recipe instanceof UselessEmiRecipe) return;
         var entry = OmniversalEmiSelection.recipe(recipe);
         if (entry == null) return;
         // Enter Tianshu's dedicated page before native processing slot checks and the
@@ -47,8 +49,8 @@ public abstract class EmiEncodePatternHandlerMixin {
             EmiRecipe displayedRecipe, boolean doTransfer) {
         var entry = OmniversalEmiSelection.recipe(displayedRecipe);
         if (entry != null && Minecraft.getInstance().level != null) {
-            var canonicalInputs = OmniversalPatternJeiTransferHandler.inputOptions(entry.recipe());
-            var canonicalOutputs = OmniversalPatternJeiTransferHandler.outputs(entry.recipe());
+            var canonicalInputs = OmniversalPatternViewerTransfer.inputOptions(entry.recipe());
+            var canonicalOutputs = OmniversalPatternViewerTransfer.outputs(entry.recipe());
             if (canonicalInputs != null && canonicalOutputs != null
                     && !canonicalInputs.isEmpty() && !canonicalOutputs.isEmpty()
                     && canonicalInputs.size() <= menu.getProcessingInputSlots().length
@@ -57,7 +59,7 @@ public abstract class EmiEncodePatternHandlerMixin {
                 // Keep the exact keys/amounts and AE2's normal network substitution/encoding.
                 inputs = canonicalInputs;
                 outputs = canonicalOutputs;
-                OmniversalPatternJeiTransferHandler.selectRecipe(menu, entry, Minecraft.getInstance().level);
+                OmniversalPatternViewerTransfer.selectRecipe(menu, entry, Minecraft.getInstance().level);
             }
         }
         // A direct redirect avoids Mixin's synthetic Args classes, which Forge 47's module

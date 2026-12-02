@@ -666,6 +666,8 @@ public class AdvancedAlloyFurnaceScreen extends AppleContainerScreen<AdvancedAll
     }
 
     private boolean openRecipeCategory() {
+        if (ModList.get().isLoaded("emi")
+                && com.sorrowmist.useless.compat.emi.UselessEmiPlugin.showAlloyFurnaceRecipes()) return true;
         if (ModList.get().isLoaded("jei")) {
             com.sorrowmist.useless.compat.jei.JEIPlugin.showAdvancedAlloyFurnaceRecipes();
         }

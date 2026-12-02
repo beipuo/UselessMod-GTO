@@ -62,7 +62,9 @@
     "botanypots.BotanyPotRendererMixin",
     "botanypots.PhasedDisplayStateRendererMixin",
     "eae.GuiAssemblerMatrixPatternInfoMixin",
+    "emi.GtoEmiPluginMixin",
     "emi.EmiEncodePatternHandlerMixin",
+    "emi.EmiNativePatternTransferMixin",
     "emi.JemiAEKeyMixin",
     "emi.JemiAEKeyRegistrationMixin"
   ],
