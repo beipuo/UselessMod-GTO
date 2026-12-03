@@ -152,6 +152,9 @@ mixin {
 tasks.named('jar') {
     manifest.attributes('MixinConfigs': ["${mod_id}.mixins.json", "${mod_id}.create.mixins.json", "${mod_id}.mekanism.mixins.json", "${mod_id}.jade.mixins.json", "${mod_id}.thermal.mixins.json", "${mod_id}.compact.mixins.json"].join(','))
 }
+tasks.named('reobfJar') {
+    archiveFileName = "${mod_id}-${upstream_useless_mod_version}-${gto_version}-${gto_port_version}.jar"
+}
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.compilerArgs += ['-Xmaxerrs', '10000']

@@ -24,6 +24,8 @@ permissions:
 jobs:
   build:
     name: Build artifact
+    # GTO releases with this prefix are built locally and published only to GitHub.
+    if: ${{ !startsWith(github.event.release.tag_name || inputs.tag || github.ref_name, 'gto-') }}
     runs-on: ubuntu-latest
 
     outputs:
@@ -54,7 +56,14 @@ jobs:
             echo "::error::无法从 gradle.properties 解析 minecraft_version 或 mod_version" >&2
             exit 1
           fi
-          artifact_path="build/libs/useless_mod-${mod_version}.jar"
+          upstream_version="$(read_prop upstream_useless_mod_version)"
+          gto_version="$(read_prop gto_version)"
+          port_version="$(read_prop gto_port_version)"
+          if [[ -n "${upstream_version}" && -n "${gto_version}" && -n "${port_version}" ]]; then
+            artifact_path="build/libs/useless_mod-${upstream_version}-${gto_version}-${port_version}.jar"
+          else
+            artifact_path="build/libs/useless_mod-${mod_version}.jar"
+          fi
 
           # 使用 Release 正文；未填写时从提交记录生成平台要求的发布说明。
           changelog="${RELEASE_BODY}"

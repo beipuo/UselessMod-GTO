@@ -5,13 +5,15 @@ Run after building the main jar. Does not start Minecraft or edit the pack.
 from pathlib import Path
 import io
 import json
-import re
 import struct
 import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 INPUTS = ROOT / 'build/contract-inputs.json'
+
+def contract_paths():
+    return {key: Path(value) for key, value in json.loads(INPUTS.read_text(encoding='utf-8')).items()}
 
 
 def class_contract(data):
@@ -58,9 +60,8 @@ class AeCraftingMixinContractTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        version = re.search(r'(?m)^mod_version=(.+)$', (ROOT / 'gradle.properties').read_text(encoding='utf-8'))[1].strip()
-        cls.jar = ROOT / 'build/libs' / ('useless_mod-' + version + '.jar')
-        cls.native = {key: Path(value) for key, value in json.loads(INPUTS.read_text(encoding='utf-8')).items()}
+        cls.native = contract_paths()
+        cls.jar = cls.native['releaseJar']
 
     def check_cpu(self, family, target):
         handlers, strings = load(self.jar, 'com.sorrowmist.useless.mixin.' + family + '.CraftingCpuLogicMixin')

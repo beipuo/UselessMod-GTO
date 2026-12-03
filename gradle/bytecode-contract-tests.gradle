@@ -5,12 +5,15 @@ dependencies {
     contractNative 'maven.modrinth:rxYaglEe:d83Wdhdn'
 }
 def contractInputs = layout.buildDirectory.file('contract-inputs.json')
+def releaseJar = tasks.named('reobfJar').flatMap { it.archiveFile }
 tasks.register('writeContractInputs') {
     inputs.files configurations.contractNative
+    inputs.property('releaseJarPath', releaseJar.map { it.asFile.absolutePath })
     outputs.file contractInputs
     doLast {
         def jars = configurations.contractNative.resolvedConfiguration.resolvedArtifacts
-        def paths = [ae2: jars.find { it.moduleVersion.id.name == 'XxWD5pD3' }.file.absolutePath,
+        def paths = [releaseJar: releaseJar.get().asFile.absolutePath,
+                     ae2: jars.find { it.moduleVersion.id.name == 'XxWD5pD3' }.file.absolutePath,
                      advancedae: jars.find { it.moduleVersion.id.name == 'rxYaglEe' }.file.absolutePath]
         contractInputs.get().asFile.text = groovy.json.JsonOutput.toJson(paths)
     }

@@ -2,6 +2,7 @@ package com.sorrowmist.useless.content.items;
 
 import com.sorrowmist.useless.api.entity.BeeTimerAccess;
 import com.sorrowmist.useless.api.entity.TurtleTimerAccess;
+import com.sorrowmist.useless.compat.gtceu.GtMachineTimeAcceleration;
 
 import com.sorrowmist.useless.content.entities.BeefTimeAccelerationEntity;
 import com.sorrowmist.useless.core.component.UComponents;
@@ -211,7 +212,11 @@ public final class BeefTimeAcceleration {
         if (blockEntity == null) {
             return state.isRandomlyTicking();
         }
-        return state.getTicker(level, blockEntity.getType()) != null;
+        return switch (GtMachineTimeAcceleration.target(blockEntity)) {
+            case MACHINE -> true;
+            case UNSUPPORTED -> false;
+            case OTHER -> state.getTicker(level, blockEntity.getType()) != null;
+        };
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -222,6 +227,10 @@ public final class BeefTimeAcceleration {
                                   int tickSpeed) {
         int extraTicks = 1 << tickSpeed;
         if (blockEntity != null) {
+            if (GtMachineTimeAcceleration.isGtMachine(blockEntity)) {
+                GtMachineTimeAcceleration.tick(blockEntity, tickSpeed);
+                return;
+            }
             BlockEntityTicker ticker = state.getTicker(level, blockEntity.getType());
             if (ticker == null) {
                 return;

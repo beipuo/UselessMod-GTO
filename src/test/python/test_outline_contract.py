@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 import unittest
-from test_ae_crafting_contract import load
+from test_ae_crafting_contract import contract_paths, load
 
 ROOT = Path(__file__).resolve().parents[3]
 RENDER = ROOT / 'src/main/java/com/sorrowmist/useless/client/render'
@@ -13,8 +13,7 @@ RENDERERS = ['AeLinkHighlightRenderer', 'StaffLinkHighlightRenderer',
 
 class OutlineContractTest(unittest.TestCase):
     def test_current_built_jar_uses_world_stage_for_all_five_renderers(self):
-        version = re.search(r'(?m)^mod_version=(.+)$', (ROOT / 'gradle.properties').read_text(encoding='utf-8'))[1].strip()
-        jar = ROOT / 'build/libs' / ('useless_mod-' + version + '.jar')
+        jar = contract_paths()['releaseJar']
         for name in RENDERERS:
             with self.subTest(renderer=name):
                 _, strings = load(jar, 'com.sorrowmist.useless.client.render.' + name)
