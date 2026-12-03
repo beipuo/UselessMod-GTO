@@ -3,10 +3,10 @@ package com.sorrowmist.useless.content.items;
 import com.sorrowmist.useless.api.entity.BeeTimerAccess;
 import com.sorrowmist.useless.api.entity.TurtleTimerAccess;
 import com.sorrowmist.useless.compat.gtceu.GtMachineTimeAcceleration;
-
 import com.sorrowmist.useless.content.entities.BeefTimeAccelerationEntity;
 import com.sorrowmist.useless.core.component.UComponents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,12 +38,15 @@ public final class BeefTimeAcceleration {
     public static InteractionResult tryUse(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
         Player player = context.getPlayer();
-        if (!shouldBlockOtherRightClick(stack, player)) {
-            return InteractionResult.PASS;
-        }
-
+        if (!shouldBlockOtherRightClick(stack, player)) return InteractionResult.PASS;
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
+        if (GtMachineTimeAcceleration.usesGto() && GtMachineTimeAcceleration.isGtMachine(level.getBlockEntity(pos))) {
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable("message.useless_mod.gto_time_acceleration_unavailable"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
 
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;

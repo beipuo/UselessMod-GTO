@@ -688,6 +688,8 @@ public class ModeWheelScreen extends Screen {
                     bool(UComponents.BeefBeheadingEnabledComponent, false);
             case BeefToolModuleRegistry.BEEF_TIME_ACCELERATION ->
                     bool(UComponents.BeefTimeAccelerationEnabledComponent, false);
+            case BeefToolModuleRegistry.BEEF_GTO_RECIPE_BOOST ->
+                    bool(UComponents.BeefGtoRecipeBoostComponent, false);
             case BeefToolModuleRegistry.BEEF_INVULNERABILITY ->
                     com.sorrowmist.useless.compat.forge1201.component.ComponentAccess.getOrDefault(targetItem, UComponents.BeefInvulnerabilityEnabledComponent,
                             targetItem.getItem() instanceof com.sorrowmist.useless.content.items.EndlessBeafItem);
@@ -1057,6 +1059,8 @@ public class ModeWheelScreen extends Screen {
                             UComponents.BeefBeheadingEnabledComponent, false);
             case BeefToolModuleRegistry.BEEF_TIME_ACCELERATION -> toggle(ModeTogglePacket.ModeType.BEEF_TIME_ACCELERATION,
                     UComponents.BeefTimeAccelerationEnabledComponent, false);
+            case BeefToolModuleRegistry.BEEF_GTO_RECIPE_BOOST -> toggle(ModeTogglePacket.ModeType.BEEF_GTO_RECIPE_BOOST,
+                    UComponents.BeefGtoRecipeBoostComponent, false);
             case BeefToolModuleRegistry.BEEF_INVULNERABILITY -> toggle(ModeTogglePacket.ModeType.BEEF_INVULNERABILITY,
                     UComponents.BeefInvulnerabilityEnabledComponent,
                     targetItem.getItem() instanceof com.sorrowmist.useless.content.items.EndlessBeafItem);
@@ -1732,6 +1736,8 @@ public class ModeWheelScreen extends Screen {
      */
     private List<Component> modeButtonTooltip(String id) {
         return switch (id) {
+            case BeefToolModuleRegistry.BEEF_GTO_RECIPE_BOOST -> List.of(
+                    Component.translatable("tooltip.useless_mod.beef_gto_recipe_boost_hint"));
             case BeefToolModuleRegistry.BEEF_PROTECT_MODE -> List.of(
                     Component.translatable("gui.useless_mod.mode_config.beef_protect_mode.title"),
                     Component.translatable("gui.useless_mod.mode_config.beef_protect_mode.ctrl"),

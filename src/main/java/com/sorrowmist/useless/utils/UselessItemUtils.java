@@ -647,6 +647,7 @@ public class UselessItemUtils {
     public record StaffScan(boolean anyStaff,
                             boolean invulnerabilityEnabled,
                             boolean advancedStealthEnabled,
+                            boolean gtoOverseerCokeEnabled,
                             @Nullable ItemStack killAuraStaff) {
         public boolean hasKillAura() {
             return killAuraStaff != null;
@@ -662,12 +663,13 @@ public class UselessItemUtils {
      */
     public static StaffScan scanStaff(Player player) {
         if (player == null || player.getInventory() == null) {
-            return new StaffScan(false, false, false, null);
+            return new StaffScan(false, false, false, false, null);
         }
 
         boolean anyStaff = false;
         boolean invulnerabilityEnabled = false;
         boolean advancedStealthEnabled = false;
+        boolean gtoOverseerCokeEnabled = false;
         ItemStack killAuraStaff = null;
 
         var items = player.getInventory().items;
@@ -682,6 +684,10 @@ public class UselessItemUtils {
             anyStaff = true;
             invulnerabilityEnabled |= isInvulnerabilityEnabledTargetTool(stack);
             advancedStealthEnabled |= isAdvancedStealthEnabledTargetTool(stack);
+            if (!gtoOverseerCokeEnabled && stack.getItem() instanceof EndlessBeafItem) {
+                gtoOverseerCokeEnabled = com.sorrowmist.useless.compat.forge1201.component.ComponentAccess.getOrDefault(
+                        stack, UComponents.BeefGtoRecipeBoostComponent.get(), false);
+            }
             if (killAuraStaff == null
                     && stack.getItem() instanceof EndlessBeafItem
                     && EndlessBeafItem.isKillAuraEnabled(stack)) {
@@ -689,7 +695,8 @@ public class UselessItemUtils {
             }
         }
 
-        return new StaffScan(anyStaff, invulnerabilityEnabled, advancedStealthEnabled, killAuraStaff);
+        return new StaffScan(anyStaff, invulnerabilityEnabled, advancedStealthEnabled, gtoOverseerCokeEnabled,
+                killAuraStaff);
     }
 
     /**

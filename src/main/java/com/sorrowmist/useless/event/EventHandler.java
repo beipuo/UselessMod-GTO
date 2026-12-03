@@ -336,6 +336,7 @@ public class EventHandler {
         // 合并成一趟扫描，避免每 tick 把背包走三遍（详见 UselessItemUtils#scanStaff）。
         UselessItemUtils.StaffScan scan = UselessItemUtils.scanStaff(player);
 
+        com.sorrowmist.useless.compat.gtceu.GtoOverseerCokeBuff.update(player, scan.gtoOverseerCokeEnabled());
         updateBeefToolFlight(player, scan.anyStaff());
 
         updateBeefInvulnerability(player, false, scan);

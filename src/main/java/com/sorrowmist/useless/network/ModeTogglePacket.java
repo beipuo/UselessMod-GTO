@@ -1,6 +1,7 @@
 package com.sorrowmist.useless.network;
 
 import com.sorrowmist.useless.UselessMod;
+import com.sorrowmist.useless.compat.gtceu.GtoOverseerCokeBuff;
 import com.sorrowmist.useless.content.items.EndlessBeafItem;
 import com.sorrowmist.useless.content.items.BeefToolVariants;
 import com.sorrowmist.useless.core.component.UComponents;
@@ -149,6 +150,13 @@ public class ModeTogglePacket implements CustomPacketPayload {
                             // 时间加速同样绑定「潜行右键」。
                             disableStaffLink(stack);
                         }
+                    }
+                }
+                case BEEF_GTO_RECIPE_BOOST -> {
+                    if (stack.getItem() instanceof EndlessBeafItem
+                            && GtoOverseerCokeBuff.isAvailable()) {
+                        com.sorrowmist.useless.compat.forge1201.component.ComponentAccess.set(
+                                stack, UComponents.BeefGtoRecipeBoostComponent.get(), msg.enabled);
                     }
                 }
                 case BEEF_INVULNERABILITY -> {
@@ -361,6 +369,7 @@ public class ModeTogglePacket implements CustomPacketPayload {
         // 保护名单模式：暂停光环与范围伤害，方便从容添加保护名单
         BEEF_PROTECT_MODE,
         // 生物加速：潜行右键生物加速其「计时器」（生长/繁殖冷却/下蛋/补货/长毛…），不跑 AI 与移动
-        BEEF_ENTITY_TIME_ACCELERATION
+        BEEF_ENTITY_TIME_ACCELERATION,
+        BEEF_GTO_RECIPE_BOOST
     }
 }

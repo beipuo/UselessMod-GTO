@@ -10,7 +10,7 @@ import org.slf4j.Logger;
 
 import java.lang.reflect.Method;
 
-/** Runs the recipe loop used by GTCEu and GTO without ticking the machine's other traits. */
+/** Accelerates GTCEu recipes through the path supported by the installed variant. */
 public final class GtMachineTimeAcceleration {
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -22,6 +22,7 @@ public final class GtMachineTimeAcceleration {
 
     public static Target target(BlockEntity blockEntity) {
         if (!isGtMachine(blockEntity)) return Target.OTHER;
+        if (usesGto()) return Target.UNSUPPORTED;
         var api = GtApi.INSTANCE;
         if (api.recipeMachine == null) return Target.UNSUPPORTED;
         try {
@@ -40,7 +41,7 @@ public final class GtMachineTimeAcceleration {
 
     public static void tick(BlockEntity blockEntity, int speed) {
         var api = GtApi.INSTANCE;
-        if (api.recipeMachine == null) return;
+        if (api.recipeMachine == null || usesGto()) return;
         try {
             Object machine = api.getMachine.invoke(null, blockEntity);
             if (!api.recipeMachine.isInstance(machine) || !(boolean) api.available.invoke(machine)) return;
@@ -54,6 +55,11 @@ public final class GtMachineTimeAcceleration {
             RateLimitedLogger.warn(LOGGER, "Could not accelerate GTCEu recipe logic at {}", blockEntity.getBlockPos(),
                     exception);
         }
+    }
+
+    public static boolean usesGto() {
+        var mods = ModList.get();
+        return mods != null && mods.isLoaded("gtocore") && mods.isLoaded("gtceu");
     }
 
     private record GtApi(Class<?> holder, @Nullable Class<?> recipeMachine, Method getMachine, Method getLogic,
