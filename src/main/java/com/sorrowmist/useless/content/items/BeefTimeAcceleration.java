@@ -6,7 +6,6 @@ import com.sorrowmist.useless.compat.gtceu.GtMachineTimeAcceleration;
 import com.sorrowmist.useless.content.entities.BeefTimeAccelerationEntity;
 import com.sorrowmist.useless.core.component.UComponents;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,13 +40,6 @@ public final class BeefTimeAcceleration {
         if (!shouldBlockOtherRightClick(stack, player)) return InteractionResult.PASS;
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
-        if (GtMachineTimeAcceleration.usesGto() && GtMachineTimeAcceleration.isGtMachine(level.getBlockEntity(pos))) {
-            if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("message.useless_mod.gto_time_acceleration_unavailable"), true);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        }
-
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
@@ -57,6 +49,10 @@ public final class BeefTimeAcceleration {
 
         BlockState state = serverLevel.getBlockState(pos);
         BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
+        if (GtMachineTimeAcceleration.usesGto() && GtMachineTimeAcceleration.isGtMachine(blockEntity)) {
+            player.displayClientMessage(GtMachineTimeAcceleration.accelerateGto(blockEntity, player), true);
+            return InteractionResult.CONSUME;
+        }
         if (!isValidTarget(serverLevel, state, blockEntity)) {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
