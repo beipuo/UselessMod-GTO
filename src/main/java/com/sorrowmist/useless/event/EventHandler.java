@@ -331,6 +331,9 @@ public class EventHandler {
         if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         Player player = event.player;
         if (player.level().isClientSide()) return;
+        if (player instanceof ServerPlayer serverPlayer) {
+            com.sorrowmist.useless.compat.gtceu.GtoContinuousAcceleration.tick(serverPlayer);
+        }
 
         // 飞行 / 无敌保护 / 高级潜行 / 杀戮光环都要看「身上有没有造化杖」。
         // 合并成一趟扫描，避免每 tick 把背包走三遍（详见 UselessItemUtils#scanStaff）。
@@ -765,6 +768,7 @@ public class EventHandler {
         STICKY_FLIGHT.remove(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer player) {
             GrassWandDropHandler.onPlayerLoggedOut(player);
+            com.sorrowmist.useless.compat.gtceu.GtoContinuousAcceleration.forget(player);
         }
     }
 

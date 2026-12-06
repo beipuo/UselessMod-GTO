@@ -95,11 +95,25 @@ public final class GtMachineTimeAcceleration {
             if (!(boolean) work.matchOutput.invoke(machine, recipe)) return message("output");
 
             int advance = (duration - progress) / 2;
-            BigInteger cost = BigInteger.valueOf(eut).multiply(BigInteger.valueOf(advance));
+            Component result;
             if (eut > 0) {
-                var wireless = GtoWirelessSettlement.INSTANCE;
-                if (wireless == null) return message("unavailable");
-                if (!wireless.withdraw(player, cost)) return message("energy", cost.toString());
+                var steam = GtoSteamAcceleration.INSTANCE;
+                // Resolve the real energy source before allowing any withdrawal.
+                if (steam == null) return message("unavailable");
+                Object container = work.getEnergyContainer.invoke(machine);
+                if (steam.isSteam(container)) {
+                    long cost = steam.cost(container, eut, advance);
+                    if (!steam.withdraw(container, cost)) return message("steam_short", cost);
+                    result = message("steam_success", advance, cost);
+                } else {
+                    BigInteger cost = BigInteger.valueOf(eut).multiply(BigInteger.valueOf(advance));
+                    var wireless = GtoWirelessSettlement.INSTANCE;
+                    if (wireless == null) return message("unavailable");
+                    if (!wireless.withdraw(player, cost)) return message("energy", cost.toString());
+                    result = message("success", advance, cost.toString());
+                }
+            } else {
+                result = message("success", advance, "0");
             }
             // GTO refreshes the logic's duration from the running recipe during its work tick.
             // Shorten this round's runtime recipe and its cached duration together.
@@ -107,8 +121,8 @@ public final class GtMachineTimeAcceleration {
             work.recipeDuration.setInt(recipe, newDuration);
             work.logicDuration.setInt(logic, newDuration);
             holder.setChanged();
-            return message("success", advance, cost.toString());
-        } catch (ReflectiveOperationException | LinkageError exception) {
+            return result;
+        } catch (ReflectiveOperationException | LinkageError | ArithmeticException exception) {
             RateLimitedLogger.warn(LOGGER, "Could not accelerate GTO recipe at {}", holder.getBlockPos(), exception);
             return message("unavailable");
         }
@@ -121,7 +135,7 @@ public final class GtMachineTimeAcceleration {
     private record GtoWorkApi(Method lastRecipe, Method progress, Method duration, Class<?> recipeType,
                               Field recipeDuration, Field logicDuration,
                               Method inputEut, Method outputEut, Field definition, Field tickExtensions,
-                              Method handleTick, Method matchOutput, Class<?> electricMachine) {
+                              Method handleTick, Method matchOutput, Class<?> electricMachine, Method getEnergyContainer) {
         private static final @Nullable GtoWorkApi INSTANCE = load();
 
         private static @Nullable GtoWorkApi load() {
@@ -141,7 +155,8 @@ public final class GtMachineTimeAcceleration {
                         recipe.getMethod("getInputEUt"),
                         recipe.getMethod("getOutputEUt"), definition, definition.getType().getField("tickRecipeExtensions"),
                         gt.recipeMachine.getMethod("handleTickRecipe", recipe),
-                        gt.recipeMachine.getMethod("matchRecipeOutput", recipe), electric);
+                        gt.recipeMachine.getMethod("matchRecipeOutput", recipe), electric,
+                        electric.getMethod("getEnergyContainer"));
             } catch (ReflectiveOperationException | LinkageError exception) {
                 RateLimitedLogger.warn(LOGGER, "GTO recipe work API is unavailable", exception);
                 return null;

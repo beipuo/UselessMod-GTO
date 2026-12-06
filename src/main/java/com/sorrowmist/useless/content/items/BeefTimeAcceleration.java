@@ -2,11 +2,13 @@ package com.sorrowmist.useless.content.items;
 
 import com.sorrowmist.useless.api.entity.BeeTimerAccess;
 import com.sorrowmist.useless.api.entity.TurtleTimerAccess;
+import com.sorrowmist.useless.compat.gtceu.GtoContinuousAcceleration;
 import com.sorrowmist.useless.compat.gtceu.GtMachineTimeAcceleration;
 import com.sorrowmist.useless.content.entities.BeefTimeAccelerationEntity;
 import com.sorrowmist.useless.core.component.UComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -34,9 +36,15 @@ public final class BeefTimeAcceleration {
     private BeefTimeAcceleration() {
     }
 
+    public static boolean stopGtoOnSneakClick(Player player, ItemStack stack) {
+        return stack.getItem() instanceof EndlessBeafItem && player instanceof ServerPlayer serverPlayer
+                && player.isShiftKeyDown() && GtoContinuousAcceleration.stop(serverPlayer);
+    }
+
     public static InteractionResult tryUse(UseOnContext context) {
         ItemStack stack = context.getItemInHand();
         Player player = context.getPlayer();
+        if (stopGtoOnSneakClick(player, stack)) return InteractionResult.CONSUME;
         if (!shouldBlockOtherRightClick(stack, player)) return InteractionResult.PASS;
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
@@ -49,8 +57,9 @@ public final class BeefTimeAcceleration {
 
         BlockState state = serverLevel.getBlockState(pos);
         BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
-        if (GtMachineTimeAcceleration.usesGto() && GtMachineTimeAcceleration.isGtMachine(blockEntity)) {
-            player.displayClientMessage(GtMachineTimeAcceleration.accelerateGto(blockEntity, player), true);
+        if (player instanceof ServerPlayer serverPlayer && GtMachineTimeAcceleration.usesGto()
+                && GtMachineTimeAcceleration.isGtMachine(blockEntity)) {
+            GtoContinuousAcceleration.start(serverPlayer, blockEntity);
             return InteractionResult.CONSUME;
         }
         if (!isValidTarget(serverLevel, state, blockEntity)) {

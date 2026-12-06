@@ -149,6 +149,8 @@ public class ModeTogglePacket implements CustomPacketPayload {
                             disableRitualSatchel(stack);
                             // 时间加速同样绑定「潜行右键」。
                             disableStaffLink(stack);
+                        } else {
+                            com.sorrowmist.useless.compat.gtceu.GtoContinuousAcceleration.stop(player);
                         }
                     }
                 }

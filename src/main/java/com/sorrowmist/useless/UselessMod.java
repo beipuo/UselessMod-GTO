@@ -141,6 +141,7 @@ public class UselessMod {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (stopGtoAcceleration(event)) return;
         if (ConstructionWandLogic.handleRightClickBlock(event)) return;
 
         ItemStack stack = event.getItemStack();
@@ -201,7 +202,25 @@ public class UselessMod {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
+        if (stopGtoAcceleration(event)) return;
         ConstructionWandLogic.handleRightClickItem(event);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
+        stopGtoAcceleration(event);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
+        stopGtoAcceleration(event);
+    }
+
+    private static boolean stopGtoAcceleration(PlayerInteractEvent event) {
+        if (!BeefTimeAcceleration.stopGtoOnSneakClick(event.getEntity(), event.getItemStack())) return false;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.CONSUME);
+        return true;
     }
 
     private static InteractionResult trySpawnMarkedOccultismSpirit(PlayerInteractEvent.RightClickBlock event) {
